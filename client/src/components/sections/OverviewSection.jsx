@@ -35,7 +35,7 @@ function OverviewSection({ sensorData, farms }) {
         }
     };
 
-    // Group sensorData by farm
+    // Group sensorData by farm and calculate averages
     const farmReadings = {};
     sensorData.forEach(data => {
         const farm = data.sensor?.fieldBlock?.farm;
@@ -45,10 +45,35 @@ function OverviewSection({ sensorData, farms }) {
                 farmReadings[farmId] = {};
             }
             const sensorType = data.sensor?.sensorType || 'unknown';
-            if (!farmReadings[farmId][sensorType] || new Date(data.timestamp) > new Date(farmReadings[farmId][sensorType].timestamp)) {
-                farmReadings[farmId][sensorType] = data;
+            
+            // Store all readings for averaging
+            if (!farmReadings[farmId][sensorType]) {
+                farmReadings[farmId][sensorType] = {
+                    values: [],
+                    units: data.unit,
+                    latestTimestamp: data.timestamp
+                };
+            }
+            farmReadings[farmId][sensorType].values.push(data.value);
+            // Keep track of the most recent timestamp
+            if (new Date(data.timestamp) > new Date(farmReadings[farmId][sensorType].latestTimestamp)) {
+                farmReadings[farmId][sensorType].latestTimestamp = data.timestamp;
             }
         }
+    });
+
+    // Calculate averages for each sensor type
+    Object.keys(farmReadings).forEach(farmId => {
+        Object.keys(farmReadings[farmId]).forEach(sensorType => {
+            const readings = farmReadings[farmId][sensorType];
+            const avgValue = readings.values.reduce((sum, val) => sum + val, 0) / readings.values.length;
+            farmReadings[farmId][sensorType] = {
+                value: avgValue.toFixed(1),
+                unit: readings.units,
+                timestamp: readings.latestTimestamp,
+                count: readings.values.length
+            };
+        });
     });
 
     // Group crops by farm
@@ -113,10 +138,11 @@ function OverviewSection({ sensorData, farms }) {
                         {Object.keys(farm.readings).length > 0 ? (
                             Object.entries(farm.readings).map(([sensorType, data]) => {
                                 const time = new Date(data.timestamp).toLocaleTimeString();
+                                const titleSuffix = data.count > 1 ? ` (Avg of ${data.count})` : '';
                                 return (
                                     <SensorCard
                                         key={sensorType}
-                                        title={`${sensorType.charAt(0).toUpperCase() + sensorType.slice(1)}`}
+                                        title={`${sensorType.charAt(0).toUpperCase() + sensorType.slice(1)}${titleSuffix}`}
                                         value={data.value}
                                         unit={data.unit}
                                         time={time}

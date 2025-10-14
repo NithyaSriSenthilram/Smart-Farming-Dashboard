@@ -10,7 +10,7 @@ export default function FarmDetail() {
   const [blockStats, setBlockStats] = useState({});
   const [creating, setCreating] = useState(false);
   const [newBlock, setNewBlock] = useState({ blockName: '', description: '' });
-  const [newSensors, setNewSensors] = useState([{ sensorName: '', sensorType: '', unit: '' }]);
+  const [newSensors, setNewSensors] = useState([{ sensorName: '', sensorType: '' }]);
   const blocksRef = useRef([]);
 
   useEffect(() => {
@@ -73,7 +73,7 @@ export default function FarmDetail() {
   }, [id]);
 
   const addSensor = () => {
-    setNewSensors(prev => [...prev, { sensorName: '', sensorType: '', unit: '' }]);
+    setNewSensors(prev => [...prev, { sensorName: '', sensorType: '' }]);
   };
 
   const removeSensor = (index) => {
@@ -95,7 +95,7 @@ export default function FarmDetail() {
 
     // Validate that at least one complete sensor is provided
     const validSensors = newSensors.filter(sensor =>
-      sensor.sensorName && sensor.sensorType && sensor.unit
+      sensor.sensorName && sensor.sensorType
     );
 
     if (validSensors.length === 0) {
@@ -136,7 +136,7 @@ export default function FarmDetail() {
 
       // Reset form
       setNewBlock({ blockName: '', description: '' });
-      setNewSensors([{ sensorName: '', sensorType: '', unit: '' }]);
+      setNewSensors([{ sensorName: '', sensorType: '' }]);
       setCreating(false);
     } catch (err) {
       console.error('Could not create fieldblock', err);
@@ -466,28 +466,6 @@ export default function FarmDetail() {
                       <option value="UV Index">🛡️ UV Index</option>
                     </select>
                   </div>
-                  <div style={{ flex: '1', minWidth: '100px' }}>
-                    <label style={{
-                      display: 'block',
-                      marginBottom: '4px',
-                      color: '#374151',
-                      fontWeight: '600',
-                      fontSize: '12px'
-                    }}>Unit *</label>
-                    <input
-                      placeholder="e.g., °C, %, mm"
-                      value={sensor.unit}
-                      onChange={e => updateSensor(index, 'unit', e.target.value)}
-                      required
-                      className="form-input"
-                      style={{
-                        width: '100%',
-                        padding: '8px 12px',
-                        borderRadius: '8px',
-                        fontSize: '14px'
-                      }}
-                    />
-                  </div>
                   <button
                     type="button"
                     onClick={() => removeSensor(index)}
@@ -524,14 +502,14 @@ export default function FarmDetail() {
                   minWidth: '80px'
                 }}
               >
-                Create Block + {newSensors.filter(s => s.sensorName && s.sensorType && s.unit).length} Sensor{newSensors.filter(s => s.sensorName && s.sensorType && s.unit).length > 1 ? 's' : ''}
+                Create Block + {newSensors.filter(s => s.sensorName && s.sensorType).length} Sensor{newSensors.filter(s => s.sensorName && s.sensorType).length > 1 ? 's' : ''}
               </button>
               <button
                 type="button"
                 onClick={() => {
                   setCreating(false);
                   setNewBlock({ blockName: '', description: '' });
-                  setNewSensors([{ sensorName: '', sensorType: '', unit: '' }]);
+                  setNewSensors([{ sensorName: '', sensorType: '' }]);
                 }}
                 className="btn-secondary"
                 style={{

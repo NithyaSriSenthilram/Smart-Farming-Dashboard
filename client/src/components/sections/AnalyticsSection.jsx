@@ -2,10 +2,14 @@ import React from 'react';
 import CategorizedCharts from '../CategorizedCharts';
 
 function AnalyticsSection({ sensorData, farms }) {
+    console.log('Analytics - sensorData:', sensorData);
+    console.log('Analytics - farms:', farms);
+    
     // Group sensorData by farm
     const farmDataMap = {};
     sensorData.forEach(data => {
         const farm = data.sensor?.fieldBlock?.farm;
+        console.log('Processing data:', data, 'Farm:', farm);
         if (farm && farm._id && farm.farmName) {
             const farmId = farm._id;
             if (!farmDataMap[farmId]) {
@@ -14,11 +18,15 @@ function AnalyticsSection({ sensorData, farms }) {
             farmDataMap[farmId].push(data);
         }
     });
+    
+    console.log('farmDataMap:', farmDataMap);
 
     const farmsWithData = farms.map(farm => ({
         ...farm,
         data: farmDataMap[farm._id] || []
     }));
+    
+    console.log('farmsWithData:', farmsWithData);
 
     return (
         <div>
@@ -86,9 +94,16 @@ function AnalyticsSection({ sensorData, farms }) {
                             <div style={{ fontSize: '2.5rem', marginBottom: '10px' }}>🌡️</div>
                             <h3 style={{ margin: '0 0 10px 0', color: '#333' }}>Avg Temperature</h3>
                             <div style={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#FF6B6B' }}>
-                                {farm.data.filter(d => d.sensor?.sensorType === 'temperature').length > 0 
-                                    ? Math.round(farm.data.filter(d => d.sensor?.sensorType === 'temperature').reduce((sum, d) => sum + d.value, 0) / farm.data.filter(d => d.sensor?.sensorType === 'temperature').length)
-                                    : 'N/A'}°C
+                                {(() => {
+                                    const temps = farm.data.filter(d => {
+                                        const sensorType = d.sensor?.sensorType?.toLowerCase();
+                                        return sensorType === 'temperature';
+                                    });
+                                    console.log(`Farm ${farm.farmName} - Temperature sensors:`, temps);
+                                    if (temps.length === 0) return 'N/A';
+                                    const avg = temps.reduce((sum, d) => sum + d.value, 0) / temps.length;
+                                    return avg.toFixed(1);
+                                })()}°C
                             </div>
                         </div>
 
@@ -103,9 +118,16 @@ function AnalyticsSection({ sensorData, farms }) {
                             <div style={{ fontSize: '2.5rem', marginBottom: '10px' }}>💧</div>
                             <h3 style={{ margin: '0 0 10px 0', color: '#333' }}>Avg Humidity</h3>
                             <div style={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#4ECDC4' }}>
-                                {farm.data.filter(d => d.sensor?.sensorType === 'humidity').length > 0 
-                                    ? Math.round(farm.data.filter(d => d.sensor?.sensorType === 'humidity').reduce((sum, d) => sum + d.value, 0) / farm.data.filter(d => d.sensor?.sensorType === 'humidity').length)
-                                    : 'N/A'}%
+                                {(() => {
+                                    const humidity = farm.data.filter(d => {
+                                        const sensorType = d.sensor?.sensorType?.toLowerCase();
+                                        return sensorType === 'humidity';
+                                    });
+                                    console.log(`Farm ${farm.farmName} - Humidity sensors:`, humidity);
+                                    if (humidity.length === 0) return 'N/A';
+                                    const avg = humidity.reduce((sum, d) => sum + d.value, 0) / humidity.length;
+                                    return avg.toFixed(1);
+                                })()}%
                             </div>
                         </div>
 

@@ -14,9 +14,11 @@ export default function FieldBlockDetail() {
         const token = localStorage.getItem('token');
         // fetch sensors for this block
         const res = await axios.get(`http://localhost:5000/api/sensors?fieldBlock=${id}`, { headers: { 'x-auth-token': token } });
+        console.log('Sensors loaded:', res.data);
         setSensors(res.data || []);
       } catch (err) {
-        console.error(err);
+        console.error('Error loading sensors:', err);
+        alert('Error loading sensors: ' + (err.response?.data?.message || err.message));
       }
     };
     fetch();
@@ -26,16 +28,48 @@ export default function FieldBlockDetail() {
     try {
       const token = localStorage.getItem('token');
       const value = parseFloat(reading[sensorId]);
-      if (isNaN(value)) return alert('Enter a numeric value');
-      const unitMap = { temperature: '°C', humidity: '%', soil_moisture: '%', light: 'lux', ph: 'pH', pressure: 'hPa' };
+      if (isNaN(value)) {
+        alert('Enter a numeric value');
+        return;
+      }
+      
+      const unitMap = { 
+        temperature: '°C', 
+        humidity: '%', 
+        soil_moisture: '%', 
+        light: 'lux', 
+        ph: 'pH', 
+        pressure: 'kPa',
+        nitrogen: 'mg/kg',
+        phosphorus: 'mg/kg',
+        potassium: 'mg/kg'
+      };
+      
       const sensor = sensors.find(s => s._id === sensorId);
-      const unit = unitMap[sensor.sensorType] || '';
-      await axios.post('http://localhost:5000/api/sensordata', { sensorId, value, unit }, { headers: { 'x-auth-token': token } });
-      alert('Reading submitted');
-      // refresh sensors maybe to show last reading elsewhere
+      if (!sensor) {
+        alert('Sensor not found');
+        return;
+      }
+      
+      const unit = unitMap[sensor.sensorType.toLowerCase()] || 'unit';
+      
+      console.log('Submitting:', { sensorId, value, unit });
+      
+      const response = await axios.post(
+        'http://localhost:5000/api/sensordata', 
+        { sensorId, value, unit }, 
+        { headers: { 'x-auth-token': token } }
+      );
+      
+      console.log('Response:', response.data);
+      alert('Reading submitted successfully!');
+      
+      // Clear the input after successful submission
+      setReading(prev => ({ ...prev, [sensorId]: '' }));
     } catch (err) {
-      console.error(err);
-      alert('Error submitting reading');
+      console.error('Full error:', err);
+      console.error('Error response:', err.response?.data);
+      alert('Error submitting reading: ' + (err.response?.data?.message || err.message));
     }
   };
 
