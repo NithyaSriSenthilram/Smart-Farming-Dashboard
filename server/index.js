@@ -7,6 +7,11 @@ const { Server } = require("socket.io");
 const SensorData = require('./models/SensorData');
 const authRoutes = require('./routes/auth'); // Import auth routes
 const authMiddleware = require('./middleware/auth'); // Import auth middleware
+const Sensor = require('./models/Sensor');
+const Farm = require('./models/Farm');
+const FieldBlock = require('./models/FieldBlock');
+const ControlDevice = require('./models/ControlDevice');
+const Crop = require('./models/Crop');
 
 const app = express();
 app.use(cors());
@@ -28,18 +33,41 @@ const io = new Server(server, {
 
 // --- API ENDPOINTS ---
 app.use('/api/auth', authRoutes);
+const sensorsRoutes = require('./routes/sensors');
+const farmsRoutes = require('./routes/farms');
+const fieldblocksRoutes = require('./routes/fieldblocks');
+const cropsRoutes = require('./routes/crops');
+app.use('/api/sensors', sensorsRoutes);
+app.use('/api/farms', farmsRoutes);
+app.use('/api/fieldblocks', fieldblocksRoutes);
+app.use('/api/crops', cropsRoutes);
 // Endpoint for IoT devices/scripts to post data
 app.post('/api/sensordata', authMiddleware, async (req, res) => {
     try {
-        const { sensorType, value, unit } = req.body;
-        if (!sensorType || value === undefined || !unit) {
-            return res.status(400).send({ message: 'Missing required fields: sensorType, value, unit' });
+        const { sensorId, value, unit } = req.body;
+        if (!sensorId || value === undefined || !unit) {
+            return res.status(400).send({ message: 'Missing required fields: sensorId, value, unit' });
         }
-        const newData = new SensorData({ sensorType, value, unit });
+        // ensure sensor exists
+        const sensor = await Sensor.findById(sensorId);
+        if (!sensor) return res.status(404).send({ message: 'Sensor not found' });
+
+        const newData = new SensorData({ sensor: sensor._id, value, unit });
         await newData.save();
-        io.emit('newData', newData); // Broadcast the new data to all connected clients
-        console.log('📡 New data received and broadcasted:', newData);
-        res.status(201).send(newData);
+    // populate for emitting (modern populate returns the document)
+    await newData.populate({
+        path: 'sensor',
+        populate: {
+            path: 'fieldBlock',
+            populate: {
+                path: 'farm'
+            }
+        }
+    });
+    const populated = newData;
+        io.emit('newData', populated); // Broadcast the new data to all connected clients
+        console.log('📡 New data received and broadcasted:', populated);
+        res.status(201).send(populated);
     } catch (error) {
         res.status(400).send({ message: 'Error saving data', error: error.message });
     }
@@ -48,7 +76,18 @@ app.post('/api/sensordata', authMiddleware, async (req, res) => {
 // Endpoint for the React dashboard to fetch all initial data
 app.get('/api/sensordata', authMiddleware, async (req, res) => {
     try {
-        const data = await SensorData.find().sort({ timestamp: -1 }).limit(100); // Get latest 100 entries
+        const { sensorId, limit } = req.query;
+        const q = sensorId ? { sensor: sensorId } : {};
+        const lim = parseInt(limit || '100', 10);
+        const data = await SensorData.find(q).sort({ timestamp: -1 }).limit(lim).populate({
+            path: 'sensor',
+            populate: {
+                path: 'fieldBlock',
+                populate: {
+                    path: 'farm'
+                }
+            }
+        });
         res.status(200).send(data);
     } catch (error) {
         res.status(500).send({ message: 'Error fetching data', error: error.message });

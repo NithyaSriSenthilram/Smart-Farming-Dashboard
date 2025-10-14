@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { useNavigate } from 'react-router-dom';
 
 function DashboardLayout({ children, activeSection, onSectionChange }) {
@@ -6,7 +6,8 @@ function DashboardLayout({ children, activeSection, onSectionChange }) {
 
     const sections = [
         { id: 'overview', label: 'Overview', icon: '📊' },
-        { id: 'sensors', label: 'Sensors', icon: '🔧' },
+        { id: 'farms', label: 'Farms', icon: '🌾' },
+        { id: 'crops', label: 'Crops', icon: '🌱' },
         { id: 'analytics', label: 'Analytics', icon: '📈' }
     ];
 
@@ -63,7 +64,11 @@ function DashboardLayout({ children, activeSection, onSectionChange }) {
                     {sections.map((section) => (
                         <button
                             key={section.id}
-                            onClick={() => onSectionChange(section.id)}
+                            onClick={() => {
+                                onSectionChange(section.id);
+                                // navigate to farms page if the farms section is clicked
+                                if (section.id === 'farms') navigate('/dashboard/farms');
+                            }}
                             style={{
                                 width: '100%',
                                 padding: '15px 20px',

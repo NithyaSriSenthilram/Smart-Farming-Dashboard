@@ -1,9 +1,11 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 
 function SensorInput({ onDataAdded }) {
+    const [sensors, setSensors] = useState([]);
+    const [loadingSensors, setLoadingSensors] = useState(true);
     const [formData, setFormData] = useState({
-        sensorType: 'temperature',
+        sensorId: '',
         value: '',
         unit: '°C'
     });
@@ -18,6 +20,34 @@ function SensorInput({ onDataAdded }) {
         { value: 'pressure', label: '🌬️ Atmospheric Pressure', unit: 'hPa' }
     ];
 
+    const typeToUnit = sensorTypes.reduce((acc, s) => { acc[s.value] = s.unit; return acc; }, {});
+
+    useEffect(() => {
+        const fetchSensors = async () => {
+            setLoadingSensors(true);
+            try {
+                const token = localStorage.getItem('token');
+                const config = { headers: { 'x-auth-token': token } };
+                const res = await axios.get('http://localhost:5000/api/sensors', config);
+                if (Array.isArray(res.data) && res.data.length > 0) {
+                    setSensors(res.data);
+                    // default to first sensor
+                    const first = res.data[0];
+                    setFormData(prev => ({ ...prev, sensorId: first._id, unit: typeToUnit[first.sensorType] || prev.unit }));
+                } else {
+                    setSensors([]);
+                }
+            } catch (err) {
+                console.warn('Could not fetch sensors:', err && err.message ? err.message : err);
+                setSensors([]);
+            } finally {
+                setLoadingSensors(false);
+            }
+        };
+        fetchSensors();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+
     const handleInputChange = (e) => {
         const { name, value } = e.target;
         setFormData(prev => ({
@@ -25,14 +55,11 @@ function SensorInput({ onDataAdded }) {
             [name]: value
         }));
 
-        // Auto-update unit when sensor type changes
-        if (name === 'sensorType') {
-            const selectedSensor = sensorTypes.find(s => s.value === value);
-            if (selectedSensor) {
-                setFormData(prev => ({
-                    ...prev,
-                    unit: selectedSensor.unit
-                }));
+        // Auto-update unit when selected sensor changes
+        if (name === 'sensorId') {
+            const selected = sensors.find(s => s._id === value);
+            if (selected) {
+                setFormData(prev => ({ ...prev, unit: typeToUnit[selected.sensorType] || prev.unit }));
             }
         }
     };
@@ -47,15 +74,21 @@ function SensorInput({ onDataAdded }) {
         setIsSubmitting(true);
         try {
             const token = localStorage.getItem('token');
-            const config = {
-                headers: {
-                    'x-auth-token': token,
-                    'Content-Type': 'application/json'
-                }
-            };
+            if (!token) {
+                alert('You must be logged in to submit sensor data');
+                setIsSubmitting(false);
+                return;
+            }
+            const config = { headers: { 'x-auth-token': token, 'Content-Type': 'application/json' } };
+
+            if (!formData.sensorId) {
+                alert('No sensor selected. Please add a sensor in the dashboard first.');
+                setIsSubmitting(false);
+                return;
+            }
 
             const sensorData = {
-                sensorType: formData.sensorType,
+                sensorId: formData.sensorId,
                 value: parseFloat(formData.value),
                 unit: formData.unit
             };
@@ -64,7 +97,7 @@ function SensorInput({ onDataAdded }) {
             
             // Reset form
             setFormData({
-                sensorType: 'temperature',
+                sensorId: sensors && sensors.length ? sensors[0]._id : '',
                 value: '',
                 unit: '°C'
             });
@@ -115,29 +148,37 @@ function SensorInput({ onDataAdded }) {
                         fontWeight: '600',
                         color: '#333'
                     }}>
-                        Sensor Type
+                        Sensor
                     </label>
-                    <select
-                        name="sensorType"
-                        value={formData.sensorType}
-                        onChange={handleInputChange}
-                        className="form-input"
-                        style={{ 
-                            width: '100%',
-                            padding: '12px 16px',
-                            border: '2px solid #e1e5e9',
-                            borderRadius: '12px',
-                            fontSize: '16px',
-                            background: 'rgba(255, 255, 255, 0.8)',
-                            transition: 'all 0.3s ease'
-                        }}
-                    >
-                        {sensorTypes.map(sensor => (
-                            <option key={sensor.value} value={sensor.value}>
-                                {sensor.label}
-                            </option>
-                        ))}
-                    </select>
+                    {loadingSensors ? (
+                        <div style={{ padding: '12px 16px' }}>Loading sensors...</div>
+                    ) : sensors && sensors.length ? (
+                        <select
+                            name="sensorId"
+                            value={formData.sensorId}
+                            onChange={handleInputChange}
+                            className="form-input"
+                            style={{ 
+                                width: '100%',
+                                padding: '12px 16px',
+                                border: '2px solid #e1e5e9',
+                                borderRadius: '12px',
+                                fontSize: '16px',
+                                background: 'rgba(255, 255, 255, 0.8)',
+                                transition: 'all 0.3s ease'
+                            }}
+                        >
+                            {sensors.map(s => (
+                                <option key={s._id} value={s._id}>
+                                    {`${s.sensorType} — ${s._id}`}
+                                </option>
+                            ))}
+                        </select>
+                    ) : (
+                        <div style={{ padding: '12px 16px', color: '#666' }}>
+                            No sensors found. Add a sensor from the dashboard first.
+                        </div>
+                    )}
                 </div>
 
                 <div className="form-group">

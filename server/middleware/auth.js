@@ -12,7 +12,18 @@ module.exports = function(req, res, next) {
 
     // Verify token
     try {
-        const decoded = jwt.verify(token, 'YOUR_JWT_SECRET'); // Use the same secret
+            const secret = process.env.JWT_SECRET || 'YOUR_JWT_SECRET';
+            if (!secret) {
+                console.error('JWT secret is not defined');
+                return res.status(500).json({ msg: 'Server configuration error' });
+            }
+            let decoded;
+            try {
+                decoded = jwt.verify(token, secret);
+            } catch (verifyErr) {
+                console.error('JWT verification failed:', verifyErr && verifyErr.message);
+                throw verifyErr;
+            }
         req.user = decoded.user;
         next();
     } catch (err) {

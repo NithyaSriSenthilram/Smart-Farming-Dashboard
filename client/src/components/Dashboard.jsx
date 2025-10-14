@@ -3,15 +3,22 @@ import React, { useState, useEffect } from 'react';
 import io from 'socket.io-client';
 import axios from 'axios';
 import DashboardLayout from './DashboardLayout';
+import { Link, useLocation, useNavigate, Routes, Route } from 'react-router-dom';
 import OverviewSection from './sections/OverviewSection';
-import SensorsSection from './sections/SensorsSection';
-import AnalyticsSection from './sections/AnalyticsSection'; 
+import AnalyticsSection from './sections/AnalyticsSection';
+import CropsSection from './sections/CropsSection';
+import FarmList from './FarmList';
+import FarmDetail from './FarmDetail';
+import FieldBlockDetail from './FieldBlockDetail';
 
 // Connect to the backend server
 const socket = io('http://localhost:5000');
 
 function Dashboard() {
+    const location = useLocation();
+    const navigate = useNavigate();
     const [sensorData, setSensorData] = useState([]);
+    const [farms, setFarms] = useState([]);
     const [activeSection, setActiveSection] = useState('overview');
 
     // This single useEffect handles all side effects
@@ -33,6 +40,14 @@ function Dashboard() {
                     console.error('Error fetching data:', error);
                     // Optional: Handle token expiration, e.g., log out user
                 });
+            // Fetch farms
+            axios.get('http://localhost:5000/api/farms', config)
+                .then(response => {
+                    setFarms(response.data);
+                })
+                .catch(error => {
+                    console.error('Error fetching farms:', error);
+                });
         }
 
         // --- ADDED THIS BACK ---
@@ -50,31 +65,53 @@ function Dashboard() {
         };
     }, []); // The empty array ensures this effect runs only once on mount
 
-    // Handle new sensor data from manual input
-    const handleNewSensorData = (newData) => {
-        setSensorData(prevData => [newData, ...prevData]);
+    const getActiveSection = () => {
+        if (location.pathname.startsWith('/dashboard/farms') || location.pathname.startsWith('/dashboard/fieldblocks')) return 'farms';
+        return activeSection;
+    };
+
+    const handleSectionChange = (section) => {
+        setActiveSection(section);
+        if (section === 'farms') {
+            navigate('/dashboard/farms');
+        } else {
+            navigate('/dashboard');
+        }
     };
 
     // Render the active section
     const renderActiveSection = () => {
-        switch (activeSection) {
+        switch (getActiveSection()) {
             case 'overview':
-                return <OverviewSection sensorData={sensorData} />;
-            case 'sensors':
-                return <SensorsSection sensorData={sensorData} onDataAdded={handleNewSensorData} />;
+                return <OverviewSection sensorData={sensorData} farms={farms} />;
+            case 'crops':
+                return <CropsSection farms={farms} />;
             case 'analytics':
-                return <AnalyticsSection sensorData={sensorData} />;
+                return <AnalyticsSection sensorData={sensorData} farms={farms} />;
             default:
-                return <OverviewSection sensorData={sensorData} />;
+                return <OverviewSection sensorData={sensorData} farms={farms} />;
         }
     };
 
     return (
         <DashboardLayout 
-            activeSection={activeSection} 
-            onSectionChange={setActiveSection}
+            activeSection={getActiveSection()} 
+            onSectionChange={handleSectionChange}
         >
-            {renderActiveSection()}
+            <Routes>
+                <Route path="/" element={<div><div style={{ marginBottom: 20 }}><Link to="/dashboard/farms" style={{
+                    display: 'inline-block',
+                    padding: '10px 16px',
+                    background: '#0ea5e9',
+                    color: 'white',
+                    borderRadius: 10,
+                    fontWeight: 700,
+                    textDecoration: 'none'
+                }}>Manage Farms</Link></div>{renderActiveSection()}</div>} />
+                <Route path="/farms" element={<FarmList />} />
+                <Route path="/farms/:id" element={<FarmDetail />} />
+                <Route path="/fieldblocks/:id" element={<FieldBlockDetail />} />
+            </Routes>
         </DashboardLayout>
     );
 }

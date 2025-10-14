@@ -20,11 +20,12 @@ function SensorCard({ title, value, unit, time }) {
         fontSize: '3rem',
         fontWeight: '700',
         margin: '15px 0',
-        background: 'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)',
-        WebkitBackgroundClip: 'text',
-        WebkitTextFillColor: 'transparent',
-        backgroundClip: 'text',
-        textShadow: '0 2px 4px rgba(0,0,0,0.1)'
+        color: '#1e40af',
+        textShadow: '0 2px 4px rgba(0,0,0,0.1)',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: '8px'
     };
 
     const titleStyle = {
@@ -42,9 +43,11 @@ function SensorCard({ title, value, unit, time }) {
     };
 
     const unitStyle = {
-        fontSize: '1.8rem',
+        fontSize: '1.5rem',
         marginLeft: '8px',
-        opacity: 0.8
+        color: '#4facfe',
+        fontWeight: '600',
+        opacity: 1
     };
 
     return (
@@ -62,7 +65,7 @@ function SensorCard({ title, value, unit, time }) {
         >
             <h3 style={titleStyle}>{title}</h3>
             <div style={valueStyle}>
-                {value !== null ? value : 'N/A'}
+                <span>{value !== null ? value : 'N/A'}</span>
                 <span style={unitStyle}>{unit}</span>
             </div>
             <p style={timeStyle}>Last update: {time}</p>
