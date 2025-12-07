@@ -28,7 +28,7 @@ function OverviewSection({ sensorData, farms }) {
             const config = {
                 headers: { 'x-auth-token': token }
             };
-            const response = await axios.get('http://localhost:5000/api/crops', config);
+            const response = await axios.get('http://localhost:5001/api/crops', config);
             setCrops(response.data);
         } catch (error) {
             console.error('Error fetching crops:', error);

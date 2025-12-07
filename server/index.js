@@ -37,10 +37,14 @@ const sensorsRoutes = require('./routes/sensors');
 const farmsRoutes = require('./routes/farms');
 const fieldblocksRoutes = require('./routes/fieldblocks');
 const cropsRoutes = require('./routes/crops');
+const fertilizerAdviceRoutes = require('./routes/fertilizerAdvice');
+const pesticideAdviceRoutes = require('./routes/pesticideAdvice');
 app.use('/api/sensors', sensorsRoutes);
 app.use('/api/farms', farmsRoutes);
 app.use('/api/fieldblocks', fieldblocksRoutes);
 app.use('/api/crops', cropsRoutes);
+app.use('/api/fertilizer-advice', fertilizerAdviceRoutes);
+app.use('/api/pesticide-advice', pesticideAdviceRoutes);
 // Endpoint for IoT devices/scripts to post data
 app.post('/api/sensordata', authMiddleware, async (req, res) => {
     try {
@@ -95,5 +99,5 @@ app.get('/api/sensordata', authMiddleware, async (req, res) => {
 });
 
 // --- START THE SERVER ---
-const PORT = 5000;
+const PORT = 5001;
 server.listen(PORT, () => console.log(`🚀 Server is listening on port ${PORT}`));

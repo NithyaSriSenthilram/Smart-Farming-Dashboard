@@ -37,7 +37,7 @@ function CropsSection({ farms }) {
             const config = {
                 headers: { 'x-auth-token': token }
             };
-            const response = await axios.get('http://localhost:5000/api/crops', config);
+            const response = await axios.get('http://localhost:5001/api/crops', config);
             setCrops(response.data);
             setLoading(false);
         } catch (error) {
@@ -70,9 +70,9 @@ function CropsSection({ farms }) {
             };
 
             if (editingCrop) {
-                await axios.put(`http://localhost:5000/api/crops/${editingCrop._id}`, submitData, config);
+                await axios.put(`http://localhost:5001/api/crops/${editingCrop._id}`, submitData, config);
             } else {
-                await axios.post('http://localhost:5000/api/crops', submitData, config);
+                await axios.post('http://localhost:5001/api/crops', submitData, config);
             }
 
             fetchCrops();
@@ -104,7 +104,7 @@ function CropsSection({ farms }) {
             const config = {
                 headers: { 'x-auth-token': token }
             };
-            await axios.delete(`http://localhost:5000/api/crops/${id}`, config);
+            await axios.delete(`http://localhost:5001/api/crops/${id}`, config);
             fetchCrops();
         } catch (error) {
             console.error('Error deleting crop:', error);

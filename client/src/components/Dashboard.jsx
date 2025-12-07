@@ -10,9 +10,12 @@ import CropsSection from './sections/CropsSection';
 import FarmList from './FarmList';
 import FarmDetail from './FarmDetail';
 import FieldBlockDetail from './FieldBlockDetail';
+import Chatbot from './Chatbot';
+import FertilizerAdvisor from './FertilizerAdvisor';
+import PesticideAdvisor from './PesticideAdvisor';
 
 // Connect to the backend server
-const socket = io('http://localhost:5000');
+const socket = io('http://localhost:5001');
 
 function Dashboard() {
     const location = useLocation();
@@ -32,7 +35,7 @@ function Dashboard() {
                 }
             };
             // Fetch initial data with the token
-            axios.get('http://localhost:5000/api/sensordata', config)
+            axios.get('http://localhost:5001/api/sensordata', config)
                 .then(response => {
                     setSensorData(response.data);
                 })
@@ -41,7 +44,7 @@ function Dashboard() {
                     // Optional: Handle token expiration, e.g., log out user
                 });
             // Fetch farms
-            axios.get('http://localhost:5000/api/farms', config)
+            axios.get('http://localhost:5001/api/farms', config)
                 .then(response => {
                     setFarms(response.data);
                 })
@@ -67,6 +70,8 @@ function Dashboard() {
 
     const getActiveSection = () => {
         if (location.pathname.startsWith('/dashboard/farms') || location.pathname.startsWith('/dashboard/fieldblocks')) return 'farms';
+        if (location.pathname === '/dashboard/fertilizer-advisor') return 'fertilizer';
+        if (location.pathname === '/dashboard/pesticide-advisor') return 'pesticide';
         return activeSection;
     };
 
@@ -74,6 +79,10 @@ function Dashboard() {
         setActiveSection(section);
         if (section === 'farms') {
             navigate('/dashboard/farms');
+        } else if (section === 'fertilizer') {
+            navigate('/dashboard/fertilizer-advisor');
+        } else if (section === 'pesticide') {
+            navigate('/dashboard/pesticide-advisor');
         } else {
             navigate('/dashboard');
         }
@@ -94,11 +103,12 @@ function Dashboard() {
     };
 
     return (
-        <DashboardLayout 
-            activeSection={getActiveSection()} 
-            onSectionChange={handleSectionChange}
-        >
-            <Routes>
+        <>
+            <DashboardLayout 
+                activeSection={getActiveSection()} 
+                onSectionChange={handleSectionChange}
+            >
+                <Routes>
                 <Route path="/" element={<div><div style={{ marginBottom: 20 }}><Link to="/dashboard/farms" style={{
                     display: 'inline-block',
                     padding: '10px 16px',
@@ -111,8 +121,14 @@ function Dashboard() {
                 <Route path="/farms" element={<FarmList />} />
                 <Route path="/farms/:id" element={<FarmDetail />} />
                 <Route path="/fieldblocks/:id" element={<FieldBlockDetail />} />
-            </Routes>
-        </DashboardLayout>
+                <Route path="/fertilizer-advisor" element={<FertilizerAdvisor />} />
+                <Route path="/pesticide-advisor" element={<PesticideAdvisor />} />
+                </Routes>
+            </DashboardLayout>
+            
+            {/* Floating Chatbot */}
+            <Chatbot sensorData={sensorData} farms={farms} />
+        </>
     );
 }
 

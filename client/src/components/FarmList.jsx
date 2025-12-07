@@ -31,15 +31,15 @@ export default function FarmList() {
       try {
         const token = localStorage.getItem('token');
         console.log('Token:', token);
-        const res = await axios.get('http://localhost:5000/api/farms', { headers: { 'x-auth-token': token } });
+        const res = await axios.get('http://localhost:5001/api/farms', { headers: { 'x-auth-token': token } });
         console.log('Farms fetched:', res.data);
         setFarms(res.data);
         // fetch related counts for each farm
         const statsObj = {};
         await Promise.all(res.data.map(async (f) => {
           try {
-            const blocks = await axios.get(`http://localhost:5000/api/fieldblocks?farm=${f._id}`, { headers: { 'x-auth-token': token } });
-            const sensors = await axios.get(`http://localhost:5000/api/sensors?farm=${f._id}`, { headers: { 'x-auth-token': token } });
+            const blocks = await axios.get(`http://localhost:5001/api/fieldblocks?farm=${f._id}`, { headers: { 'x-auth-token': token } });
+            const sensors = await axios.get(`http://localhost:5001/api/sensors?farm=${f._id}`, { headers: { 'x-auth-token': token } });
             statsObj[f._id] = { blockCount: blocks.data.length, sensorCount: sensors.data.length };
           } catch {
               statsObj[f._id] = { blockCount: 0, sensorCount: 0 };
@@ -60,7 +60,7 @@ export default function FarmList() {
     setSubmitting(true);
     try {
       const token = localStorage.getItem('token');
-      const created = await axios.post('http://localhost:5000/api/farms', newFarm, { headers: { 'x-auth-token': token } });
+      const created = await axios.post('http://localhost:5001/api/farms', newFarm, { headers: { 'x-auth-token': token } });
       const createdFarm = created.data;
       // add to list immediately
       setFarms(prev => [createdFarm, ...prev]);

@@ -8,7 +8,9 @@ function DashboardLayout({ children, activeSection, onSectionChange }) {
         { id: 'overview', label: 'Overview', icon: '📊' },
         { id: 'farms', label: 'Farms', icon: '🌾' },
         { id: 'crops', label: 'Crops', icon: '🌱' },
-        { id: 'analytics', label: 'Analytics', icon: '📈' }
+        { id: 'analytics', label: 'Analytics', icon: '📈' },
+        { id: 'fertilizer', label: 'Fertilizer Advisor', icon: '🌾' },
+        { id: 'pesticide', label: 'Pesticide Advisor', icon: '🐛' }
     ];
 
     const handleLogout = () => {

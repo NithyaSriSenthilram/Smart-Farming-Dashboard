@@ -28,7 +28,7 @@ function SensorInput({ onDataAdded }) {
             try {
                 const token = localStorage.getItem('token');
                 const config = { headers: { 'x-auth-token': token } };
-                const res = await axios.get('http://localhost:5000/api/sensors', config);
+                const res = await axios.get('http://localhost:5001/api/sensors', config);
                 if (Array.isArray(res.data) && res.data.length > 0) {
                     setSensors(res.data);
                     // default to first sensor
@@ -93,7 +93,7 @@ function SensorInput({ onDataAdded }) {
                 unit: formData.unit
             };
 
-            const response = await axios.post('http://localhost:5000/api/sensordata', sensorData, config);
+            const response = await axios.post('http://localhost:5001/api/sensordata', sensorData, config);
             
             // Reset form
             setFormData({

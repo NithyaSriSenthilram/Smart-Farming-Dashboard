@@ -13,7 +13,7 @@ export default function FieldBlockDetail() {
       try {
         const token = localStorage.getItem('token');
         // fetch sensors for this block
-        const res = await axios.get(`http://localhost:5000/api/sensors?fieldBlock=${id}`, { headers: { 'x-auth-token': token } });
+        const res = await axios.get(`http://localhost:5001/api/sensors?fieldBlock=${id}`, { headers: { 'x-auth-token': token } });
         console.log('Sensors loaded:', res.data);
         setSensors(res.data || []);
       } catch (err) {
@@ -56,7 +56,7 @@ export default function FieldBlockDetail() {
       console.log('Submitting:', { sensorId, value, unit });
       
       const response = await axios.post(
-        'http://localhost:5000/api/sensordata', 
+        'http://localhost:5001/api/sensordata', 
         { sensorId, value, unit }, 
         { headers: { 'x-auth-token': token } }
       );

@@ -14,7 +14,7 @@ function Register() {
         e.preventDefault();
         setIsLoading(true);
         try {
-            await axios.post('http://localhost:5000/api/auth/register', formData);
+            await axios.post('http://localhost:5001/api/auth/register', formData);
             alert('Registration successful! Please log in.');
             navigate('/login');
         } catch (err) {

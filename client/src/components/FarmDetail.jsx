@@ -17,10 +17,10 @@ export default function FarmDetail() {
     const fetch = async () => {
       try {
         const token = localStorage.getItem('token');
-        const resFarm = await axios.get(`http://localhost:5000/api/farms`, { headers: { 'x-auth-token': token } });
+        const resFarm = await axios.get(`http://localhost:5001/api/farms`, { headers: { 'x-auth-token': token } });
         const found = resFarm.data.find(f => f._id === id);
         setFarm(found);
-        const resBlocks = await axios.get(`http://localhost:5000/api/fieldblocks?farm=${id}`, { headers: { 'x-auth-token': token } });
+        const resBlocks = await axios.get(`http://localhost:5001/api/fieldblocks?farm=${id}`, { headers: { 'x-auth-token': token } });
         const blocksData = resBlocks.data || [];
         setBlocks(blocksData);
         blocksRef.current = blocksData;
@@ -29,13 +29,13 @@ export default function FarmDetail() {
         await Promise.all(blocksData.map(async (b) => {
           console.log('Fetching sensors for block', b._id);
           try {
-            const sensorsRes = await axios.get(`http://localhost:5000/api/sensors?fieldBlock=${b._id}`, { headers: { 'x-auth-token': token } });
+            const sensorsRes = await axios.get(`http://localhost:5001/api/sensors?fieldBlock=${b._id}`, { headers: { 'x-auth-token': token } });
             const sensors = sensorsRes.data || [];
             console.log('Sensors for block', b._id, sensors);
             // get last reading across sensors in block
             let last = null;
             await Promise.all(sensors.map(async (s) => {
-              const lastRes = await axios.get(`http://localhost:5000/api/sensordata?sensorId=${s._id}&limit=1`, { headers: { 'x-auth-token': token } });
+              const lastRes = await axios.get(`http://localhost:5001/api/sensordata?sensorId=${s._id}&limit=1`, { headers: { 'x-auth-token': token } });
               if (Array.isArray(lastRes.data) && lastRes.data.length) {
                 const lr = lastRes.data[0];
                 if (!last || new Date(lr.timestamp) > new Date(last.timestamp)) last = lr;
@@ -55,7 +55,7 @@ export default function FarmDetail() {
     fetch();
 
     // socket for real-time updates
-    const socket = io('http://localhost:5000');
+    const socket = io('http://localhost:5001');
     socket.on('sensordata', (data) => {
       // data is populated SensorData
       const sensorBlock = data.sensor.fieldBlock;
@@ -107,14 +107,14 @@ export default function FarmDetail() {
       const token = localStorage.getItem('token');
 
       // Create the field block first
-      const created = await axios.post('http://localhost:5000/api/fieldblocks', { ...newBlock, farm: id }, { headers: { 'x-auth-token': token } });
+      const created = await axios.post('http://localhost:5001/api/fieldblocks', { ...newBlock, farm: id }, { headers: { 'x-auth-token': token } });
       const createdBlock = created.data;
 
       // Create sensors for this block
       const createdSensors = [];
       for (const sensor of validSensors) {
         try {
-          const sensorRes = await axios.post('http://localhost:5000/api/sensors', {
+          const sensorRes = await axios.post('http://localhost:5001/api/sensors', {
             ...sensor,
             fieldBlock: createdBlock._id
           }, { headers: { 'x-auth-token': token } });
@@ -458,12 +458,6 @@ export default function FarmDetail() {
                       <option value="Soil Moisture">🌱 Soil Moisture</option>
                       <option value="pH Level">🧪 pH Level</option>
                       <option value="Light Intensity">☀️ Light Intensity</option>
-                      <option value="Wind Speed">💨 Wind Speed</option>
-                      <option value="Rainfall">🌧️ Rainfall</option>
-                      <option value="CO2 Level">🌿 CO2 Level</option>
-                      <option value="Soil Temperature">🌍 Soil Temperature</option>
-                      <option value="Air Pressure">📊 Air Pressure</option>
-                      <option value="UV Index">🛡️ UV Index</option>
                     </select>
                   </div>
                   <button

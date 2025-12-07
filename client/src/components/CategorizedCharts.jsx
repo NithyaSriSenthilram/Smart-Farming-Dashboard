@@ -47,13 +47,37 @@ function CategorizedCharts({ sensorData }) {
 
     // Create chart data for the active category
     const createChartData = (category) => {
+        console.log('Creating chart data for category:', category);
+        console.log('All sensor data:', sensorData);
+        
         const categoryConfig = chartCategories[category];
         const datasets = categoryConfig.sensors.map((sensorType, index) => {
             const color = categoryConfig.colors[index % categoryConfig.colors.length];
+            
+            // Filter sensor data - handle both nested sensor object and direct properties
+            // Also handle variations like 'soil_moisture', 'soilmoisture', 'soil moisture', 'light intensity'
             const sensorDataFiltered = sensorData
-                .filter(d => d.sensorType === sensorType)
+                .filter(d => {
+                    const type = (d.sensor?.sensorType || d.sensorType || '').toLowerCase();
+                    const targetType = sensorType.toLowerCase();
+                    
+                    // Normalize both strings by removing underscores, spaces, and hyphens
+                    const normalizedType = type.replace(/[_\s-]/g, '');
+                    const normalizedTarget = targetType.replace(/[_\s-]/g, '');
+                    
+                    // Match if exact match OR if the data type starts with/contains the target type
+                    const match = normalizedType === normalizedTarget || 
+                                  normalizedType.startsWith(normalizedTarget) ||
+                                  normalizedTarget.startsWith(normalizedType);
+                    if (match) {
+                        console.log(`✅ Matched sensor type "${sensorType}" with data type "${type}":`, d);
+                    }
+                    return match;
+                })
                 .slice(0, 20)
                 .reverse();
+            
+            console.log(`Filtered ${sensorType} data:`, sensorDataFiltered);
                 
             return {
                 label: sensorLabels[sensorType],
@@ -62,21 +86,50 @@ function CategorizedCharts({ sensorData }) {
                 backgroundColor: color.background,
                 tension: 0.4,
                 fill: false,
-                pointRadius: 4,
-                pointHoverRadius: 6,
+                pointRadius: 6,
+                pointHoverRadius: 8,
+                pointBackgroundColor: color.border,
+                pointBorderColor: '#fff',
+                pointBorderWidth: 2,
+                showLine: true,
+                borderWidth: 3,
             };
         });
 
-        // Use the first sensor type for labels (or temperature if available)
-        const primarySensorType = categoryConfig.sensors.includes('temperature') ? 'temperature' : categoryConfig.sensors[0];
-        const labels = sensorData
-            .filter(d => d.sensorType === primarySensorType)
-            .slice(0, 20)
-            .map(d => new Date(d.timestamp).toLocaleTimeString())
-            .reverse();
+        // Use the first sensor type that has data for labels
+        let labels = [];
+        for (const sensorType of categoryConfig.sensors) {
+            labels = sensorData
+                .filter(d => {
+                    const type = (d.sensor?.sensorType || d.sensorType || '').toLowerCase();
+                    const targetType = sensorType.toLowerCase();
+                    
+                    // Normalize both strings by removing underscores, spaces, and hyphens
+                    const normalizedType = type.replace(/[_\s-]/g, '');
+                    const normalizedTarget = targetType.replace(/[_\s-]/g, '');
+                    
+                    // Match if exact match OR if the data type starts with/contains the target type
+                    return normalizedType === normalizedTarget || 
+                           normalizedType.startsWith(normalizedTarget) ||
+                           normalizedTarget.startsWith(normalizedType);
+                })
+                .slice(0, 20)
+                .map(d => new Date(d.timestamp).toLocaleTimeString())
+                .reverse();
+            
+            if (labels.length > 0) break; // Found data, use these labels
+        }
+        
+        // If still no labels, create generic ones based on data length
+        if (labels.length === 0 && sensorData.length > 0) {
+            labels = sensorData.slice(0, 20).map((_, i) => `Point ${i + 1}`);
+        }
+        
+        console.log('Chart labels:', labels);
+        console.log('Chart datasets:', datasets);
 
         return {
-            labels: labels,
+            labels: labels.length > 0 ? labels : ['No data'],
             datasets: datasets,
         };
     };
@@ -110,7 +163,8 @@ function CategorizedCharts({ sensorData }) {
         },
         scales: {
             y: {
-                beginAtZero: false,
+                beginAtZero: true,
+                grace: '5%',
                 grid: {
                     color: 'rgba(0, 0, 0, 0.1)',
                     drawBorder: false
@@ -209,7 +263,45 @@ function CategorizedCharts({ sensorData }) {
                 animation: 'fadeIn 0.5s ease-in-out'
             }}>
                 {sensorData.length > 0 ? (
-                    <Line options={options} data={chartData} />
+                    (() => {
+                        // Check if current category has any data
+                        const hasData = chartData.datasets.some(ds => ds.data.length > 0);
+                        const expectedTypes = chartCategories[activeChart].sensors;
+                        const availableTypes = [...new Set(sensorData.map(d => 
+                            (d.sensor?.sensorType || d.sensorType || '').toLowerCase()
+                        ))];
+                        
+                        if (!hasData) {
+                            return (
+                                <div style={{
+                                    display: 'flex',
+                                    flexDirection: 'column',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    height: '100%',
+                                    color: '#666',
+                                    fontSize: '14px',
+                                    textAlign: 'center',
+                                    padding: '20px'
+                                }}>
+                                    <div style={{ fontSize: '48px', marginBottom: '15px' }}>📊</div>
+                                    <div style={{ fontSize: '16px', fontWeight: '600', marginBottom: '10px' }}>
+                                        No data for {chartCategories[activeChart].title}
+                                    </div>
+                                    <div style={{ marginBottom: '10px' }}>
+                                        Expected sensor types: <strong>{expectedTypes.join(', ')}</strong>
+                                    </div>
+                                    <div style={{ fontSize: '12px', color: '#999' }}>
+                                        Available in your data: {availableTypes.length > 0 ? availableTypes.join(', ') : 'none'}
+                                    </div>
+                                    <div style={{ marginTop: '15px', fontSize: '13px', color: '#0ea5e9' }}>
+                                        💡 Add sensor readings with matching types to see charts
+                                    </div>
+                                </div>
+                            );
+                        }
+                        return <Line options={options} data={chartData} />;
+                    })()
                 ) : (
                     <div style={{
                         display: 'flex',
