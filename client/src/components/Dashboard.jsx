@@ -109,20 +109,13 @@ function Dashboard() {
                 onSectionChange={handleSectionChange}
             >
                 <Routes>
-                <Route path="/" element={<div><div style={{ marginBottom: 20 }}><Link to="/dashboard/farms" style={{
-                    display: 'inline-block',
-                    padding: '10px 16px',
-                    background: '#0ea5e9',
-                    color: 'white',
-                    borderRadius: 10,
-                    fontWeight: 700,
-                    textDecoration: 'none'
-                }}>Manage Farms</Link></div>{renderActiveSection()}</div>} />
-                <Route path="/farms" element={<FarmList />} />
-                <Route path="/farms/:id" element={<FarmDetail />} />
-                <Route path="/fieldblocks/:id" element={<FieldBlockDetail />} />
-                <Route path="/fertilizer-advisor" element={<FertilizerAdvisor />} />
-                <Route path="/pesticide-advisor" element={<PesticideAdvisor />} />
+                  <Route path="/" element={renderActiveSection()} />
+
+                  <Route path="/farms" element={<FarmList />} />
+                  <Route path="/farms/:id" element={<FarmDetail />} />
+                  <Route path="/fieldblocks/:id" element={<FieldBlockDetail />} />
+                  <Route path="/fertilizer-advisor" element={<FertilizerAdvisor />} />
+                  <Route path="/pesticide-advisor" element={<PesticideAdvisor />} />
                 </Routes>
             </DashboardLayout>
             

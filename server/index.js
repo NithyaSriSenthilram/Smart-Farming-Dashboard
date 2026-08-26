@@ -45,6 +45,7 @@ app.use('/api/fieldblocks', fieldblocksRoutes);
 app.use('/api/crops', cropsRoutes);
 app.use('/api/fertilizer-advice', fertilizerAdviceRoutes);
 app.use('/api/pesticide-advice', pesticideAdviceRoutes);
+
 // Endpoint for IoT devices/scripts to post data
 app.post('/api/sensordata', authMiddleware, async (req, res) => {
     try {

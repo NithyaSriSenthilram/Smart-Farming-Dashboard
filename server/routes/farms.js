@@ -31,12 +31,23 @@ router.get('/:id', auth, async (req, res) => {
 router.post('/', auth, async (req, res) => {
   try {
     const { farmName, location, size } = req.body;
-    const farm = new Farm({ farmName, location, size, owner: req.user.id });
+    if (!farmName || !String(farmName).trim()) {
+      return res.status(400).json({ msg: 'Farm name is required' });
+    }
+    const farmData = { farmName, location, owner: req.user.id };
+    if (size !== undefined && size !== null && String(size).trim() !== '') {
+      const numericSize = Number(size);
+      if (!Number.isFinite(numericSize) || numericSize < 0) {
+        return res.status(400).json({ msg: 'Size must be a non-negative number' });
+      }
+      farmData.size = numericSize;
+    }
+    const farm = new Farm(farmData);
     await farm.save();
     res.status(201).json(farm);
   } catch (err) {
     console.error(err);
-    res.status(500).json({ msg: 'Server error' });
+    res.status(400).json({ msg: err.message });
   }
 });
 

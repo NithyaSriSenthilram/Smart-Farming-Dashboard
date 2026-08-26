@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import SensorCard from '../SensorCard';
+import { Link } from "react-router-dom";
 
 function OverviewSection({ sensorData, farms }) {
     const [crops, setCrops] = useState([]);
@@ -112,7 +113,7 @@ function OverviewSection({ sensorData, farms }) {
                     margin: '0 0 10px 0',
                     textShadow: '0 2px 4px rgba(0,0,0,0.3)'
                 }}>
-                    📊 Farm Overview
+                    🚜 Farm Control Center
                 </h1>
                 <p style={{
                     color: 'rgba(255, 255, 255, 0.8)',
@@ -122,6 +123,42 @@ function OverviewSection({ sensorData, farms }) {
                     Real-time monitoring of your smart farming environment by farm
                 </p>
             </div>
+            {/* ✅ Manage Farms Section */}
+<div style={{
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "space-between",
+  marginTop: 20,
+  marginBottom: 25,
+  padding: "14px 18px",
+  borderRadius: 12,
+  background: "linear-gradient(135deg, #0ea5e9, #2563eb)",
+  boxShadow: "0 8px 20px rgba(0,0,0,0.15)"
+}}>
+
+  {/* ✅ Left Side - Text */}
+  <div style={{ color: "white" }}>
+    <h3 style={{ margin: 0, fontWeight: 700 }}>Farm Management</h3>
+    <p style={{ margin: 0, fontSize: 13, opacity: 0.9 }}>
+      View and manage all your registered farms
+    </p>
+  </div>
+
+  {/* ✅ Right Side - ONLY Manage Farms Button */}
+  <Link to="/dashboard/farms" style={{
+    background: "#22c55e",
+    color: "white",
+    padding: "10px 20px",
+    borderRadius: 10,
+    fontWeight: 700,
+    textDecoration: "none",
+    transition: "0.3s"
+  }}>
+    Manage Farms
+  </Link>
+
+</div>
+
 
             {farmsWithData.map(farm => (
                 <div key={farm._id} style={{ marginBottom: '40px' }}>

@@ -5,7 +5,7 @@ function DashboardLayout({ children, activeSection, onSectionChange }) {
     const navigate = useNavigate();
 
     const sections = [
-        { id: 'overview', label: 'Overview', icon: '📊' },
+        { id: 'overview', label: 'Farm Monitoring', icon: '🏠' },
         { id: 'farms', label: 'Farms', icon: '🌾' },
         { id: 'crops', label: 'Crops', icon: '🌱' },
         { id: 'analytics', label: 'Analytics', icon: '📈' },

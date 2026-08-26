@@ -60,7 +60,13 @@ export default function FarmList() {
     setSubmitting(true);
     try {
       const token = localStorage.getItem('token');
-      const created = await axios.post('http://localhost:5001/api/farms', newFarm, { headers: { 'x-auth-token': token } });
+      const farmData = {
+        farmName: newFarm.farmName.trim(),
+        location: newFarm.location.trim()
+      };
+      if (newFarm.size.trim()) farmData.size = newFarm.size.trim();
+
+      const created = await axios.post('http://localhost:5001/api/farms', farmData, { headers: { 'x-auth-token': token } });
       const createdFarm = created.data;
       // add to list immediately
       setFarms(prev => [createdFarm, ...prev]);
@@ -71,7 +77,7 @@ export default function FarmList() {
       navigate(`/dashboard/farms/${createdFarm._id}`);
     } catch (err) {
       console.error('Could not create farm', err);
-      alert('Error creating farm');
+      alert(err.response?.data?.msg || 'Error creating farm');
       setSubmitting(false);
     }
   };
@@ -213,6 +219,9 @@ export default function FarmList() {
             />
             <input
               placeholder="Size"
+              type="number"
+              min="0"
+              step="any"
               value={newFarm.size}
               onChange={e => setNewFarm(prev => ({ ...prev, size: e.target.value }))}
               style={{

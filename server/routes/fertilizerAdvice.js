@@ -6,28 +6,35 @@ const authMiddleware = require('../middleware/auth');
 // Get fertilizer recommendation
 router.post('/recommend', authMiddleware, async (req, res) => {
   try {
-    const { crop, soilType } = req.body;
+    const { crop, soilType, problem } = req.body;
 
     if (!crop || !soilType) {
       return res.status(400).json({ message: 'Crop and soil type are required' });
     }
 
-    // Build query - ONLY match crop and soil type
-    const query = {
+    // Base query (crop + soil type)
+    let query = {
       crop: new RegExp(`^${crop}`, 'i'),
       soilType: new RegExp(`^${soilType}`, 'i')
     };
 
-    // Find matching advice
+    // Optional: filter by problem if provided
+    if (problem && problem.trim() !== "") {
+      query.problems = { $regex: new RegExp(problem, 'i') };
+    }
+
+    // Fetch matching fertilizer advice
     const advice = await FertilizerAdvice.find(query);
 
     if (advice.length === 0) {
-      return res.status(404).json({ 
-        message: `Sorry, we don't have fertilizer advice for ${crop} in ${soilType} soil yet. Please try another crop or contact support.` 
+      return res.status(404).json({
+        message: `Sorry, we don't have fertilizer advice for ${crop} in ${soilType} soil${problem ? ` with problem '${problem}'` : ""}.`
       });
     }
 
+    // Return full document including fertilizer, description, problems
     res.status(200).json(advice);
+
   } catch (error) {
     res.status(500).json({ message: 'Error fetching fertilizer advice', error: error.message });
   }
